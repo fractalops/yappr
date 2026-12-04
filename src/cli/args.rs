@@ -8,7 +8,7 @@ use std::{
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
-use jiff::{Timestamp, Zoned};
+use jiff::{Timestamp, ZonedDateTime};
 use regex::Regex;
 use yappr::{
     choices::{self, Choice},
@@ -723,7 +723,7 @@ fn parse_since(s: &str) -> Result<Since, String> {
         return Ok(Since::Time(time));
     }
     if let Ok(span) = s.parse::<jiff::Span>() {
-        if let Ok(time) = Zoned::now().checked_sub(span.abs()) {
+        if let Ok(time) = ZonedDateTime::now().checked_sub(span.abs()) {
             return Ok(Since::Time(time.timestamp()));
         }
     }

@@ -8,7 +8,7 @@ use std::{
 };
 
 use clap::ValueEnum;
-use jiff::{civil::Date, tz::TimeZone, Zoned};
+use jiff::{civil::Date, tz::TimeZone, ZonedDateTime};
 
 use crate::entry::Entry;
 
@@ -137,10 +137,10 @@ impl Renderer {
     /// One line for an entry with no title and a body of one line. Otherwise
     /// a header line, then the body lines with an indent.
     fn text(&self, entry: &Entry, w: &mut impl Write) -> io::Result<()> {
-        let zoned = entry.time.to_zoned(self.tz.clone());
+        let zoned = entry.time.to_zoned_datetime(self.tz.clone());
         let today = self
             .today
-            .unwrap_or_else(|| Zoned::now().with_time_zone(self.tz.clone()).date());
+            .unwrap_or_else(|| ZonedDateTime::now().with_time_zone(self.tz.clone()).date());
         let time = if zoned.date() == today {
             zoned.strftime("%H:%M:%S").to_string()
         } else {
@@ -194,7 +194,9 @@ impl Renderer {
             let values: Vec<&str> = question.options.iter().map(|o| o.value.as_str()).collect();
             write!(w, "  {} {}", self.paint("2", "choices:"), values.join(", "))?;
             if let Some(deadline) = question.expires_at {
-                let until = deadline.to_zoned(self.tz.clone()).strftime("%H:%M:%S");
+                let until = deadline
+                    .to_zoned_datetime(self.tz.clone())
+                    .strftime("%H:%M:%S");
                 write!(w, " {}", self.paint("2", &format!("(until {until})")))?;
             }
             writeln!(w)?;
